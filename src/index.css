@@ -1,8 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=DM+Sans:wght@400;500&display=swap');
+
 @import "tailwindcss";
 
 @theme {
-  --color-primary-blue: #1E3A8A;
-  --color-secondary-blue: #3B82F6;
+  --color-primary-blue: #1A56DB;
+  /* updated */
+  --color-secondary-blue: #1447B8;
+  /* updated */
   --color-primary-green: #10B981;
   --color-accent-green: #34D399;
   --color-bg-light: #F8FAFC;
@@ -12,10 +16,15 @@
   --color-text-secondary: #64748B;
   --color-text-muted: #94A3B8;
   --radius-2xl: 1rem;
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  --font-display: 'Sora', sans-serif;
+  /* new */
+  --font-body: 'DM Sans', sans-serif;
+  /* new */
 }
 
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  /* updated */
 }

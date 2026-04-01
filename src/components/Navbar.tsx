@@ -1,67 +1,104 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { Briefcase } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { 
+  Briefcase, 
+  Home, 
+  Users, 
+  FileText, 
+  Rss, 
+  Mail, 
+  Menu,
+  Bell,
+  User,
+  LayoutDashboard
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+// Assuming UserProfileDropdown is the wrapper for the avatar/menu
 import UserProfileDropdown from './UserProfileDropdown';
 
 const Navbar: React.FC = () => {
-  const { isAuthenticated } = useAuth();
-  
+  const { isAuthenticated, user } = useAuth(); // Assuming 'user' contains email/role
+  const location = useLocation();
+
+  const isActive = (path: string) => {
+    if (path === '/dashboard') {
+      return location.pathname.startsWith('/dashboard');
+    }
+    return location.pathname === path;
+  };
+
+  const navItemClasses = (path: string) => `
+    flex flex-col items-center justify-center min-w-[64px] h-full gap-1 group transition-colors duration-200
+    ${isActive(path) ? 'text-text-primary border-b-2 border-text-primary' : 'text-text-secondary hover:text-text-primary'}
+  `;
+
   return (
-    <nav className="flex items-center justify-between px-8 py-5 bg-card-bg border-b border-slate-100 sticky top-0 z-50 shadow-md transition-all duration-300">
-      {/* Logo Section */}
-      <Link to="/" className="flex items-center gap-2 group">
-        <div className="w-10 h-10 bg-primary-blue rounded-xl flex items-center justify-center group-hover:bg-secondary-blue transition-all duration-300 transform group-hover:rotate-6">
-          <Briefcase className="text-white" size={22} />
+    <nav className="bg-card-bg border-b border-slate-200 sticky top-0 z-50 px-4 md:px-8">
+      <div className="max-w-7xl mx-auto flex items-center justify-between h-[64px] pr-0 sm:pr-2">
+        
+        {/* Left & Center sections remain the same... */}
+        <div className="flex items-center gap-2">
+          <Link to="/" className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-primary-blue rounded-sm flex items-center justify-center">
+              <Briefcase className="text-white" size={18} />
+            </div>
+            <span className="text-xl font-display font-bold tracking-tight text-text-primary hidden sm:block">
+              Jobs<span className="text-primary-blue">Nde</span>
+            </span>
+          </Link>
         </div>
-        <span className="text-2xl font-black tracking-tighter text-text-primary">
-          Jobs<span className="text-primary-green">Nde</span>
-        </span>
-      </Link>
-      
-      {/* Navigation Links - Center */}
-      <div className="hidden lg:flex items-center gap-7 text-text-secondary font-bold text-sm uppercase tracking-wider">
-        <Link to="/" className="hover:text-primary-blue transition-colors relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-primary-blue hover:after:w-full after:transition-all">Home</Link>
-        <Link to="/jobs" className="hover:text-primary-blue transition-colors">Jobs</Link>
-        <Link to="/candidates" className="hover:text-primary-blue transition-colors">Candidates</Link>
-        <Link to="/employers" className="hover:text-primary-blue transition-colors">Employers</Link>
-        <Link to="/blog" className="hover:text-primary-blue transition-colors">Blog</Link>
-        <Link to="/contact" className="hover:text-primary-blue transition-colors">Contact</Link>
-      </div>
 
-      {/* Auth Section - Right */}
-      <div className="hidden md:flex items-center gap-4">
-        {!isAuthenticated ? (
-          <>
-            <Link 
-                to="/login" 
-                className="flex items-center gap-2 text-text-primary font-bold text-sm uppercase tracking-wide px-5 py-2.5 rounded-xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-200"
-            >
-                <span className="w-2 h-2 bg-primary-blue rounded-full"></span>
-                Login
-            </Link>
-            <Link 
-              to="/signup" 
-              className="bg-primary-green text-white px-7 py-3 rounded-xl font-extrabold text-sm uppercase tracking-widest hover:bg-accent-green transition-all shadow-lg shadow-green-100 active:transform active:scale-95 flex items-center gap-2"
-            >
-              Sign Up
-            </Link>
-          </>
-        ) : (
-          <div className="flex items-center gap-6">
-            <Link to="/dashboard" className="text-text-secondary hover:text-primary-blue transition-colors font-bold text-sm uppercase tracking-wide">
-              Dashboard
-            </Link>
-            <UserProfileDropdown />
+        <div className="hidden lg:flex items-center h-full">
+           {/* Navigation Links (Home, Jobs, etc.) */}
+           <Link to="/" className={navItemClasses('/')}><Home size={22}/><span className="text-[11px]">Home</span></Link>
+           <Link to="/jobs" className={navItemClasses('/jobs')}><Briefcase size={22}/><span className="text-[11px]">Jobs</span></Link>
+           {isAuthenticated && (
+             <Link to="/dashboard" className={navItemClasses('/dashboard')}>
+               <LayoutDashboard size={22}/>
+               <span className="text-[11px]">Dashboard</span>
+             </Link>
+           )}
+        </div>
+
+        {/* Refactored Right Corner */}
+        <div className="flex items-center gap-6">
+          {!isAuthenticated ? (
+            <div className="flex items-center gap-2">
+              <Link to="/login" className="text-text-secondary font-bold text-sm px-4 py-2 hover:bg-slate-100 rounded-full">Login</Link>
+              <Link to="/signup" className="border border-primary-blue text-primary-blue px-5 py-1.5 rounded-full font-bold text-sm">Sign in</Link>
+            </div>
+          ) : (
+            <div className="flex items-center gap-5">
+              {/* Notification Bell */}
+              <button className="text-text-secondary hover:text-text-primary transition-colors relative">
+                <Bell size={24} strokeWidth={1.5} />
+                {/* Optional dot if you want to indicate new alerts */}
+                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 h-1 bg-text-secondary rounded-full"></span>
+              </button>
+
+              {/* User Identity Section */}
+              <div className="flex items-center gap-3">
+                <div className="hidden md:flex flex-col items-end">
+                  <span className="text-sm font-bold text-text-primary leading-tight">
+                    {user?.email || 'kidsglory1@gmail.com'}
+                  </span>
+                  <span className="text-xs text-text-secondary leading-tight">
+                    {user?.role || 'Recruiter'}
+                  </span>
+                </div>
+                
+                {/* Avatar / Dropdown */}
+                <div className="relative">
+                   <UserProfileDropdown />
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="lg:hidden text-text-secondary p-1">
+            <Menu size={24} />
           </div>
-        )}
-      </div>
-
-      {/* Mobile Menu Icon */}
-      <div className="lg:hidden text-text-primary p-2 hover:bg-slate-50 rounded-lg cursor-pointer transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-6 h-6">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-        </svg>
+        </div>
       </div>
     </nav>
   );

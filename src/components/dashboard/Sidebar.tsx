@@ -56,10 +56,6 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
                 lg:translate-x-0 lg:static lg:inset-0
             `}>
                 <div className="flex flex-col h-full">
-                    {/* Sidebar Header */}
-                    <div className="flex items-center justify-center h-16 border-b border-gray-200">
-                        <span className="text-xl font-bold text-blue-600">JobsNde</span>
-                    </div>
 
                     {/* Navigation Links */}
                     <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">

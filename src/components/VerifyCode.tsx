@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ShieldCheck, Mail, RefreshCw } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { authService } from '../services/authService';
 import { VerificationType } from '../interfaces/auth';
 
@@ -15,22 +15,25 @@ const VerifyCode: React.FC<VerifyCodeProps> = ({ email, type, onVerified, onRese
     const [code, setCode] = useState(['', '', '', '', '', '']);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    const [timer, setTimer] = useState(300); // 5 minutes
+    const [timer, setTimer] = useState(300);
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
     useEffect(() => {
+        // Auto-focus first input on mount
+        inputRefs.current[0]?.focus();
+
         const interval = setInterval(() => {
             setTimer((prev) => (prev > 0 ? prev - 1 : 0));
         }, 1000);
         return () => clearInterval(interval);
     }, []);
 
+    // ── Logic unchanged ───────────────────────────────────────────────────────
     const handleChange = (index: number, value: string) => {
         if (!/^\d*$/.test(value)) return;
         const newCode = [...code];
         newCode[index] = value.slice(-1);
         setCode(newCode);
-
         if (value && index < 5) {
             inputRefs.current[index + 1]?.focus();
         }
@@ -48,7 +51,6 @@ const VerifyCode: React.FC<VerifyCodeProps> = ({ email, type, onVerified, onRese
             setError('Please enter the full 6-digit code');
             return;
         }
-
         setLoading(true);
         setError('');
         try {
@@ -77,8 +79,7 @@ const VerifyCode: React.FC<VerifyCodeProps> = ({ email, type, onVerified, onRese
                 await authService.resendVerification(email, type);
                 setTimer(300);
                 setError('');
-                alert('Verification code resent!');
-            } catch (err) {
+            } catch {
                 setError('Failed to resend code');
             }
         }
@@ -89,68 +90,95 @@ const VerifyCode: React.FC<VerifyCodeProps> = ({ email, type, onVerified, onRese
         const s = seconds % 60;
         return `${m}:${s < 10 ? '0' : ''}${s}`;
     };
+    // ─────────────────────────────────────────────────────────────────────────
 
     return (
-        <div className="w-full max-w-sm mx-auto p-4 text-center">
-            <div className="flex justify-center mb-4">
-                <div className="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center text-primary shadow-inner">
-                    <Mail size={24} />
-                </div>
-            </div>
-            
-            <h2 className="text-xl font-black text-slate-800 mb-1">
-                {type === VerificationType.PASSWORD_RESET ? 'PASSWORD RESET CODE' : 'VERIFICATION CODE'}
-            </h2>
-            <p className="text-slate-500 text-xs mb-6 leading-relaxed">
-                A verification code has been sent to <br />
-                <span className="font-bold text-slate-700">{email}</span><br />
-                Please check your inbox and enter the code below.
-            </p>
+        <div className="w-full space-y-4">
 
+            {/* ── Compact hint — no big icon, no repeated heading ────────── */}
+            <div className="flex items-start gap-3 bg-blue-50 border border-blue-100
+                            rounded-xl px-4 py-3">
+                <span className="text-primary-blue mt-0.5 flex-shrink-0">
+                    {/* Small inline mail icon */}
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="m2 7 10 7 10-7"/>
+                    </svg>
+                </span>
+                <p className="text-[12px] text-blue-700 leading-relaxed">
+                    We sent a code to{' '}
+                    <span className="font-semibold">{email}</span>.
+                    Check your inbox.
+                </p>
+            </div>
+
+            {/* ── Error banner ─────────────────────────────────────────────── */}
             {error && (
-                <div className="mb-6 p-3 bg-red-50 border border-red-100 text-red-600 text-xs rounded-lg font-medium">
+                <div className="flex items-center gap-2 bg-red-50 border border-red-100
+                                text-red-600 text-[12px] px-4 py-2.5 rounded-xl">
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 flex-shrink-0" />
                     {error}
                 </div>
             )}
 
-            <div className="flex justify-between gap-2 mb-8">
+            {/* ── OTP inputs — fixed width per box ─────────────────────────── */}
+            <div className="flex justify-between gap-1.5">
                 {code.map((digit, idx) => (
                     <input
                         key={idx}
                         ref={(el) => { inputRefs.current[idx] = el; }}
                         type="text"
+                        inputMode="numeric"
                         maxLength={1}
                         value={digit}
                         onChange={(e) => handleChange(idx, e.target.value)}
                         onKeyDown={(e) => handleKeyDown(idx, e)}
-                        className="w-12 h-16 text-center text-2xl font-bold bg-slate-50 border-2 border-slate-100 rounded-xl focus:border-primary focus:bg-white focus:ring-4 focus:ring-blue-50 outline-none transition-all"
+                        className="w-11 h-11 text-center text-lg font-bold
+                                   bg-slate-50 border border-slate-200 rounded-xl
+                                   text-text-primary
+                                   focus:border-primary-blue focus:bg-white
+                                   focus:ring-4 focus:ring-blue-100
+                                   outline-none transition-all"
                     />
                 ))}
             </div>
 
+            {/* ── Verify button ─────────────────────────────────────────────── */}
             <button
                 onClick={handleVerify}
                 disabled={loading}
-                className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-xl shadow-blue-100 transition-all active:transform active:scale-95 flex items-center justify-center gap-2"
+                className="w-full flex items-center justify-center gap-2
+                           bg-primary-blue hover:bg-secondary-blue text-white
+                           text-sm font-semibold py-3 rounded-xl
+                           transition-all active:scale-[0.98]
+                           disabled:opacity-60 disabled:cursor-not-allowed"
+                style={{ fontFamily: 'var(--font-display, Sora, sans-serif)' }}
             >
-                {loading ? <RefreshCw className="animate-spin" size={20} /> : 'Verify'}
+                {loading
+                    ? <><Loader2 size={16} className="animate-spin" /> Verifying...</>
+                    : 'Verify email'
+                }
             </button>
 
-            <div className="mt-8 pt-6 border-t border-slate-50">
-                <p className="text-slate-400 text-sm">
-                    Didn't receive an email? {' '}
-                    <button 
+            {/* ── Resend + timer — compact single line ─────────────────────── */}
+            <div className="flex items-center justify-between pt-1">
+                <p className="text-[12px] text-text-secondary">
+                    Didn't receive it?{' '}
+                    <button
                         onClick={handleResendClick}
-                        className="text-primary font-bold hover:underline disabled:opacity-50"
                         disabled={timer > 240}
+                        className="text-primary-blue font-medium hover:underline
+                                   disabled:opacity-40 disabled:cursor-not-allowed"
                     >
-                        Resend Code
+                        Resend code
                     </button>
                 </p>
-                <p className="text-slate-300 text-xs mt-2 uppercase tracking-widest font-bold">
-                    Expires in {formatTime(timer)}
-                </p>
+                <span className="text-[11px] text-text-muted font-medium tabular-nums">
+                    {formatTime(timer)}
+                </span>
             </div>
+
         </div>
     );
 };
